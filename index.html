@@ -11883,6 +11883,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const data = JSON.parse($('#course-data').textContent);
   const tickets = data.tickets;
   const available = Object.values(tickets);
+  const firstTicket = available[0].id;
   const categories = {concepts:'Определения', statements:'Формулировки', proofs:'Доказательства'};
   const labels = {concepts:'Определение', statements:'Формулировка', proofs:'Доказательство'};
   const ratings = {5:'Знал', 3:'Частично', 1:'Не знал'};
@@ -11899,7 +11900,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ));
   const storageKey = 'baumanka-algebra-trainer-v1';
   const empty = () => ({version:1, reviews:{}, practice:{}, drafts:{}, minutes:30, exam:null, lastExam:null});
-  const state = {ticket:5, view:'overview', study:null, dragging:null, queueTicket:0};
+  const state = {ticket:firstTicket, view:'overview', study:null, dragging:null, queueTicket:0};
   let progress = empty();
   let storageError = false;
   let toastTimer;
@@ -12173,7 +12174,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const catalog=data.catalog.find(item => item.id===state.ticket);
     if (!ticket) {
       return page(catalog.title,'Этот билет добавлен в план курса. Откройте любой билет с материалами.','Билет '+catalog.id)
-        + section('Материалы готовятся',button('Открыть билет 5','ticket',5,{style:'primary'}));
+        + section('Материалы готовятся',button('Открыть билет '+firstTicket,'ticket',firstTicket,{style:'primary'}));
     }
     const group=data.course.find(group => ticket.id>=group.from_ && ticket.id<=group.to);
     const modes=[
@@ -12760,7 +12761,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const {action,id}=control.dataset;
     const study=state.study;
     switch (action) {
-      case 'home': route('overview',tickets[state.ticket]?state.ticket:available[0].id); break;
+      case 'home': route('overview',tickets[state.ticket]?state.ticket:firstTicket); break;
       case 'ticket': route('overview',Number(id)); break;
       case 'view': route(id); break;
       case 'study': startStudy(id,state.ticket); break;
